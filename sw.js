@@ -1,10 +1,12 @@
 
-const CACHE_NAME = "weatherglobe-v1";
+const CACHE_NAME = "weatherglobe-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
@@ -25,17 +27,15 @@ self.addEventListener("activate", event => {
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
       );
-    })
+    }).then(() => self.clients.claim())
   );
-
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
 
   const url = new URL(event.request.url);
 
-  // Weather API-এর Request Cache করা হবে না
+  // Weather API Cache করা হবে না
   if (url.hostname === "api.weatherapi.com") {
     return;
   }
