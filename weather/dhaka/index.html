@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Dhaka Weather Forecast – Today & 3-Day Forecast | WeatherGlobe</title>
+
+  <meta name="description" content="Check the latest weather in Dhaka, Bangladesh. View current temperature, hourly weather and a 3-day forecast with WeatherGlobe.">
+
+  <link rel="canonical" href="https://harun2866.github.io/Munir-/weather/dhaka/">
+
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:title" content="Dhaka Weather Forecast | WeatherGlobe">
+  <meta property="og:description" content="Check current weather and forecasts for Dhaka, Bangladesh.">
+  <meta property="og:type" content="website">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      background: #0b1220;
+      color: #f4f7fb;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 760px;
+      margin: auto;
+    }
+
+    h1 {
+      color: #62c8ff;
+      font-size: 27px;
+    }
+
+    .card {
+      background: #121d30;
+      padding: 20px;
+      margin: 18px 0;
+      border-radius: 15px;
+    }
+
+    .muted {
+      color: #a8b5c8;
+    }
+
+    #temperature {
+      font-size: 55px;
+    }
+
+    a {
+      color: #62c8ff;
+    }
+  </style>
+</head>
+
+<body>
+<main>
+
+  <h1>Dhaka Weather Forecast</h1>
+
+  <p class="muted">
+    Current weather, hourly forecast and 3-day weather
+    forecast for Dhaka, Bangladesh.
+  </p>
+
+  <section class="card">
+    <h2>Current Weather in Dhaka</h2>
+    <div id="temperature">Loading...</div>
+    <p id="condition"></p>
+    <p id="details"></p>
+    <p id="status">Loading weather information...</p>
+  </section>
+
+  <section class="card">
+    <h2>About Dhaka Weather</h2>
+    <p>
+      Check weather conditions in Dhaka, Bangladesh,
+      including temperature, humidity, wind and
+      upcoming weather forecasts.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>More Weather Information</h2>
+    <p>
+      <a href="../../index.html">Visit WeatherGlobe</a>
+      to search weather in other cities around the world.
+    </p>
+  </section>
+
+  <footer class="muted">
+    Weather data provided by
+    <a href="https://www.weatherapi.com/">WeatherAPI</a>.
+    <p>WeatherGlobe – Harun Or Rashid</p>
+  </footer>
+
+</main>
+
+<script>
+async function loadDhakaWeather() {
+  const status = document.getElementById("status");
+
+  try {
+    // Read the existing API key from the main website.
+    const pageResponse = await fetch("../../index.html");
+    if (!pageResponse.ok) {
+      throw new Error("Could not load WeatherGlobe configuration.");
+    }
+
+    const source = await pageResponse.text();
+    const match = source.match(/const API_KEY\s*=\s*["']([^"']+)["']/);
+
+    if (!match) {
+      throw new Error("Weather API configuration not found.");
+    }
+
+    const apiKey = match[1].trim();
+
+    const url =
+      "https://api.weatherapi.com/v1/forecast.json" +
+      "?key=" + encodeURIComponent(apiKey) +
+      "&q=Dhaka,Bangladesh&days=3&aqi=no&alerts=no";
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || "Weather unavailable.");
+    }
+
+    document.getElementById("temperature").textContent =
+      Math.round(data.current.temp_c) + "°C";
+
+    document.getElementById("condition").textContent =
+      data.current.condition.text;
+
+    document.getElementById("details").textContent =
+      "Humidity: " + data.current.humidity +
+      "% | Wind: " + data.current.wind_kph + " km/h";
+
+    status.textContent =
+      "Updated for " + data.location.name + ", " +
+      data.location.country;
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+loadDhakaWeather();
+</script>
+
+</body>
+</html>
