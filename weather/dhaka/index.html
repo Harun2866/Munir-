@@ -209,6 +209,7 @@ async function loadDhakaWeather() {
     status.textContent =
       "Updated for " + data.location.name + ", " +
       data.location.country;
+
 // Hourly Forecast
 const hourly = data.forecast.forecastday.flatMap(day => day.hour);
 
@@ -222,15 +223,33 @@ const hourlyBox = document.getElementById("hourlyForecast");
 hourlyBox.textContent = "";
 
 upcomingHours.forEach(item => {
-  const row = document.createElement("p");
-  row.textContent =
-    item.time.split(" ")[1] + " — " +
-    Math.round(item.temp_c) + "°C — " +
-    item.condition.text + " — Rain: " +
-    item.chance_of_rain + "%";
+  const card = document.createElement("div");
+  card.className = "hour-item";
 
-  hourlyBox.appendChild(row);
+  const time = document.createElement("div");
+  time.className = "hour-time";
+  time.textContent = item.time.split(" ")[1];
+
+  const temp = document.createElement("div");
+  temp.className = "hour-temp";
+  temp.textContent = Math.round(item.temp_c) + "°C";
+
+  const condition = document.createElement("div");
+  condition.className = "hour-condition";
+  condition.textContent = item.condition.text;
+
+  const rain = document.createElement("div");
+  rain.className = "hour-rain";
+  rain.textContent = "Rain: " + item.chance_of_rain + "%";
+
+  card.appendChild(time);
+  card.appendChild(temp);
+  card.appendChild(condition);
+  card.appendChild(rain);
+
+  hourlyBox.appendChild(card);
 });
+
 
 // 3-Day Forecast
 const dailyBox = document.getElementById("dailyForecast");
