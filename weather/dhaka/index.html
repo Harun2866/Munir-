@@ -158,7 +158,44 @@ async function loadDhakaWeather() {
     status.textContent =
       "Updated for " + data.location.name + ", " +
       data.location.country;
+// Hourly Forecast
+const hourly = data.forecast.forecastday.flatMap(day => day.hour);
 
+const now = new Date(data.location.localtime.replace(" ", "T"));
+
+const upcomingHours = hourly
+  .filter(item => new Date(item.time.replace(" ", "T")) >= now)
+  .slice(0, 24);
+
+const hourlyBox = document.getElementById("hourlyForecast");
+hourlyBox.textContent = "";
+
+upcomingHours.forEach(item => {
+  const row = document.createElement("p");
+  row.textContent =
+    item.time.split(" ")[1] + " — " +
+    Math.round(item.temp_c) + "°C — " +
+    item.condition.text + " — Rain: " +
+    item.chance_of_rain + "%";
+
+  hourlyBox.appendChild(row);
+});
+
+// 3-Day Forecast
+const dailyBox = document.getElementById("dailyForecast");
+dailyBox.textContent = "";
+
+data.forecast.forecastday.forEach(item => {
+  const row = document.createElement("p");
+
+  row.textContent =
+    item.date + " — " +
+    item.day.condition.text + " — Min: " +
+    Math.round(item.day.mintemp_c) + "°C — Max: " +
+    Math.round(item.day.maxtemp_c) + "°C";
+
+  dailyBox.appendChild(row);
+});
   } catch (error) {
     status.textContent = error.message;
   }
